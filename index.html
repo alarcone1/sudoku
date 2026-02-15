@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F172A">
+  <title>Sudoku Premium PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+  <header>
+    <h1>Sudoku</h1>
+  </header>
+
+  <div class="theme-toggle" id="theme-toggle" title="Alternar Modo Claro/Oscuro">
+    <i data-lucide="moon"></i>
+  </div>
+
+  <div class="difficulty-selector">
+    <button class="difficulty-btn" data-difficulty="easy">Fácil</button>
+    <button class="difficulty-btn active" data-difficulty="medium">Medio</button>
+    <button class="difficulty-btn" data-difficulty="hard">Difícil</button>
+  </div>
+
+  <div class="game-info">
+    <div class="difficulty-display" id="difficulty-display">Medio</div>
+    <div class="error-counter" id="error-counter">
+      <span id="error-count">0</span>/3
+      <span class="hearts" id="hearts">❤️❤️❤️</span>
+    </div>
+    <div class="timer" id="timer">00:00</div>
+  </div>
+
+  <div class="controls">
+    <button id="new-game" class="icon-btn" title="Nuevo juego">
+      <i data-lucide="plus"></i>
+    </button>
+    <button id="undo" class="icon-btn secondary" title="Deshacer último movimiento">
+      <i data-lucide="undo-2"></i>
+    </button>
+    <button id="hint" class="icon-btn secondary" title="Mostrar pista">
+      <i data-lucide="lightbulb"></i>
+    </button>
+    <button id="reset" class="icon-btn secondary" title="Reiniciar juego actual">
+      <i data-lucide="rotate-ccw"></i>
+    </button>
+    <button id="stats-btn" class="icon-btn secondary" title="Ver estadísticas">
+      <i data-lucide="bar-chart-3"></i>
+    </button>
+  </div>
+
+  <div class="number-status" id="number-status">
+    <div class="number-item" data-number="1">1</div>
+    <div class="number-item" data-number="2">2</div>
+    <div class="number-item" data-number="3">3</div>
+    <div class="number-item" data-number="4">4</div>
+    <div class="number-item" data-number="5">5</div>
+    <div class="number-item" data-number="6">6</div>
+    <div class="number-item" data-number="7">7</div>
+    <div class="number-item" data-number="8">8</div>
+    <div class="number-item" data-number="9">9</div>
+  </div>
+
+  <div class="game-container">
+    <div class="sudoku-board" id="sudoku-board"></div>
+    <div class="progress-container" title="Progreso del Sudoku">
+      <div class="progress-bar-vertical" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div class="number-pad">
+    <button class="num-btn" data-value="1">1<div class="progress-dots" data-number="1"></div></button>
+    <button class="num-btn" data-value="2">2<div class="progress-dots" data-number="2"></div></button>
+    <button class="num-btn" data-value="3">3<div class="progress-dots" data-number="3"></div></button>
+    <button class="num-btn" data-value="4">4<div class="progress-dots" data-number="4"></div></button>
+    <button class="num-btn" data-value="5">5<div class="progress-dots" data-number="5"></div></button>
+    <button class="num-btn" data-value="6">6<div class="progress-dots" data-number="6"></div></button>
+    <button class="num-btn" data-value="7">7<div class="progress-dots" data-number="7"></div></button>
+    <button class="num-btn" data-value="8">8<div class="progress-dots" data-number="8"></div></button>
+    <button class="num-btn" data-value="9">9<div class="progress-dots" data-number="9"></div></button>
+    <button class="num-btn clear" data-value="0">
+      <i data-lucide="eraser"></i>
+    </button>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-content premium-modal">
+      <div class="modal-top-bar"></div>
+      <div class="celebration-icon">
+        <div class="icon-circle">
+          <i data-lucide="trophy"></i>
+        </div>
+      </div>
+
+      <h2>¡Victoria!</h2>
+
+      <div class="modal-stats-grid">
+        <div class="modal-stat-card">
+          <span class="stat-label">TIEMPO FINAL</span>
+          <span class="stat-value" id="modal-time">00:00</span>
+        </div>
+        <div class="modal-stat-card">
+          <span class="stat-label">ERRORES</span>
+          <span class="stat-value" id="modal-errors">0/3</span>
+        </div>
+      </div>
+
+      <button id="modal-new-game" class="primary-action-btn">
+        <i data-lucide="refresh-cw"></i>
+        Nuevo Juego
+      </button>
+
+      <div class="modal-footer-links">
+        <button id="modal-stats-link" class="footer-link" onclick="app.closeModal(); app.showStatsModal();">
+          <i data-lucide="list"></i>
+          Estadísticas
+        </button>
+      </div>
+
+      <p class="stats-delay-msg">Auto-estadísticas en <span id="stats-countdown">5</span>s...</p>
+    </div>
+  </div>
+
+  <div class="modal" id="lose-modal">
+    <div class="modal-content premium-modal">
+      <div class="modal-top-bar"></div>
+      <div class="celebration-icon">
+        <div class="icon-circle loss">
+          <i data-lucide="x-circle"></i>
+        </div>
+      </div>
+
+      <h2>¡Game Over!</h2>
+      <p class="modal-subtitle">Has cometido demasiados errores.</p>
+
+      <button id="lose-new-game" class="primary-action-btn">
+        <i data-lucide="refresh-cw"></i>
+        Intentar de Nuevo
+      </button>
+
+      <div class="modal-footer-links">
+        <button class="footer-link" onclick="app.closeLoseModal(); app.showStatsModal();">
+          <i data-lucide="list"></i>
+          Estadísticas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stats-modal" class="modal">
+    <div class="modal-content stats-modal-content">
+      <div class="stats-header">
+        <h2 id="stats-title">Estadísticas</h2>
+        <button class="icon-btn close-modal" onclick="app.closeStatsModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="stats-scroll-content">
+        <!-- Resumen General -->
+        <div class="stats-summary-grid">
+          <div class="stats-card highlight">
+            <p class="stats-label">Total Victorias</p>
+            <div class="stats-value-row">
+              <span class="stats-value" id="stats-total-won">0</span>
+              <span class="stats-trend pos"><i data-lucide="trending-up"></i> 12%</span>
+            </div>
+          </div>
+          <div class="stats-card">
+            <p class="stats-label">Total Derrotas</p>
+            <div class="stats-value-row">
+              <span class="stats-value" id="stats-total-lost">0</span>
+              <span class="stats-trend neg"><i data-lucide="trending-down"></i> 4%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por Dificultad -->
+        <div class="stats-difficulty-list">
+          <!-- Nivel Fácil -->
+          <div class="difficulty-stat-item">
+            <div class="diff-header">
+              <div class="diff-title-group">
+                <i data-lucide="smile" class="icon-easy"></i>
+                <h3>Fácil</h3>
+              </div>
+              <span class="win-rate-text" id="stats-easy-rate">0% Win Rate</span>
+            </div>
+            <div class="diff-details">
+              <div class="details-row">
+                <span class="txt-primary" id="stats-easy-won">0 Victorias</span>
+                <span class="txt-dim" id="stats-easy-lost">0 Derrotas</span>
+              </div>
+              <div class="progress-track">
+                <div id="stats-easy-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nivel Medio -->
+          <div class="difficulty-stat-item">
+            <div class="diff-header">
+              <div class="diff-title-group">
+                <i data-lucide="meh" class="icon-medium"></i>
+                <h3>Medio</h3>
+              </div>
+              <span class="win-rate-text" id="stats-medium-rate">0% Win Rate</span>
+            </div>
+            <div class="diff-details">
+              <div class="details-row">
+                <span class="txt-primary" id="stats-medium-won">0 Victorias</span>
+                <span class="txt-dim" id="stats-medium-lost">0 Derrotas</span>
+              </div>
+              <div class="progress-track">
+                <div id="stats-medium-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nivel Difícil -->
+          <div class="difficulty-stat-item">
+            <div class="diff-header">
+              <div class="diff-title-group">
+                <i data-lucide="frown" class="icon-hard"></i>
+                <h3>Difícil</h3>
+              </div>
+              <span class="win-rate-text" id="stats-hard-rate">0% Win Rate</span>
+            </div>
+            <div class="diff-details">
+              <div class="details-row">
+                <span class="txt-primary" id="stats-hard-won">0 Victorias</span>
+                <span class="txt-dim" id="stats-hard-lost">0 Derrotas</span>
+              </div>
+              <div class="progress-track">
+                <div id="stats-hard-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mejores Tiempos -->
+        <div class="stats-best-times">
+          <div class="section-title">
+            <i data-lucide="timer"></i>
+            <h4>Mejores Tiempos</h4>
+          </div>
+          <div class="times-grid">
+            <div class="time-item">
+              <span>Fácil</span>
+              <strong id="best-easy-time">--:--</strong>
+            </div>
+            <div class="time-item">
+              <span>Medio</span>
+              <strong id="best-medium-time">--:--</strong>
+            </div>
+            <div class="time-item">
+              <span>Difícil</span>
+              <strong id="best-hard-time">--:--</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/sudoku.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
